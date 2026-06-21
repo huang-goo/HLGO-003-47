@@ -11,6 +11,7 @@ import org.apache.flink.api.java.utils.ParameterTool;
 import com.amazon.randomcutforest.RandomCutForest;
 import com.amazon.randomcutforest.runner.LineTransformer;
 import com.amazon.randomcutforest.util.ShingleBuilder;
+import com.amazonaws.services.kinesisanalytics.utils.ParameterToolUtils;
 
 public class AnomalyDetector {
     protected final ParameterTool parameter;
@@ -35,16 +36,16 @@ public class AnomalyDetector {
 
     protected void prepareAlgorithm(int dimensions) {
         pointBuffer = new double[dimensions];
-        shingleBuilder = new ShingleBuilder(dimensions, Integer.parseInt(parameter.get("RcfShingleSize", "1")),
+        shingleBuilder = new ShingleBuilder(dimensions, ParameterToolUtils.getInt(parameter, "RcfShingleSize", "1"),
         		Boolean.parseBoolean(parameter.get("RcfShingleCyclic", "false")));
         shingleBuffer = new double[shingleBuilder.getShingledPointSize()];
 
         RandomCutForest forest = RandomCutForest.builder()
-        		.numberOfTrees(Integer.parseInt(parameter.get("RcfNumberOfTrees", "50")))
-                .sampleSize(Integer.parseInt(parameter.get("RcfSampleSize", "128")))
+        		.numberOfTrees(ParameterToolUtils.getInt(parameter, "RcfNumberOfTrees", "50"))
+                .sampleSize(ParameterToolUtils.getInt(parameter, "RcfSampleSize", "128"))
                 .dimensions(shingleBuilder.getShingledPointSize())
-                .lambda(Double.parseDouble(parameter.get("RcfLambda", "0.00078125")))
-                .randomSeed(Integer.parseInt(parameter.get("RcfRandomSeed", "42")))
+                .lambda(ParameterToolUtils.getDouble(parameter, "RcfLambda", "0.00078125"))
+                .randomSeed(ParameterToolUtils.getInt(parameter, "RcfRandomSeed", "42"))
                 .build();
 
         algorithm = algorithmInitializer.apply(forest);

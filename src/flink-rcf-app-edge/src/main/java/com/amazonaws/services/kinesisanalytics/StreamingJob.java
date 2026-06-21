@@ -99,6 +99,16 @@ public class StreamingJob extends AnomalyDetector {
 
 	      parameter = ParameterToolUtils.fromApplicationProperties(flinkProperties);
 	    }
+		ParameterToolUtils.newValidator(parameter)
+				.optionalInt("ggStreamPort", "8089", 1, 65535)
+				.optionalInt("ggStreamBatchSize", "100", 1, 10000)
+				.optionalInt("RcfShingleSize", "1", 1, 1000)
+				.optionalInt("RcfNumberOfTrees", "50", 1, 1000)
+				.optionalInt("RcfSampleSize", "128", 1, 100000)
+				.optionalDouble("RcfLambda", "0.00078125", 0.0, 1.0)
+				.optionalInt("RcfRandomSeed", "42", Integer.MIN_VALUE, Integer.MAX_VALUE)
+				.validate();
+
 	    ArrayList<String> params = new ArrayList<String>();
 		String nl = "\n";
 		
@@ -128,7 +138,7 @@ public class StreamingJob extends AnomalyDetector {
 		String ggSourceStreamName = parameter.get("ggSourceStreamName", "TesimSourceStream").toString();
 		String ggTargetStreamName = parameter.get("ggTargetStreamName", "GGTargetStream").toString();
 		String ggStreamExportKinesis = parameter.get("ggStreamExportKinesis", "tep-ingest-greengrass").toString();
-		int ggStreamBatchSize = Integer.parseInt(parameter.get("ggStreamBatchSize", "100"));
+		int ggStreamBatchSize = ParameterToolUtils.getInt(parameter, "ggStreamBatchSize", "100");
 
 		DataStream<String> tesimStream = env.addSource(new StreamManagerSource(ggSourceStreamName, ggStreamHost, ggStreamPort))
 				.name("StreamManagerSourceStream")

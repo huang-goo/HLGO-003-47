@@ -13,6 +13,7 @@ import com.amazonaws.greengrass.streammanager.model.Persistence;
 import com.amazonaws.greengrass.streammanager.model.StrategyOnFull;
 import com.amazonaws.greengrass.streammanager.model.export.ExportDefinition;
 import com.amazonaws.greengrass.streammanager.model.export.KinesisConfig;
+import com.amazonaws.services.kinesisanalytics.utils.ParameterToolUtils;
 
 import org.apache.flink.api.common.state.ListState;
 import org.apache.flink.api.common.state.ListStateDescriptor;
@@ -42,7 +43,7 @@ public class StreamManagerSink extends RichSinkFunction<String> implements Check
 	private final String region;
 	private final String targetGGStream;
 	private final String streamMgrHost;
-	private final String streamMgrPort;
+	private final int streamMgrPort;
 	private final String kinesisExportStreamName;
 	private final Integer batchSize;
 	private final BlockingQueue<String> bufferedRecords;
@@ -54,7 +55,7 @@ public class StreamManagerSink extends RichSinkFunction<String> implements Check
 		this.region = region;
 		this.targetGGStream = targetGGStream;
 		this.streamMgrHost = streamMgrHost;
-		this.streamMgrPort = streamMgrPort;
+		this.streamMgrPort = ParameterToolUtils.parseInt(streamMgrPort, "ggStreamPort");
 		this.kinesisExportStreamName = kinesisExportStreamName;
 		this.batchSize = batchSize;
 		this.bufferedRecords = new LinkedBlockingQueue<>();
@@ -70,7 +71,7 @@ public class StreamManagerSink extends RichSinkFunction<String> implements Check
 				.logger(logger)
 				.serverInfo(StreamManagerServerInfo.builder()
 						.host(streamMgrHost)
-						.port(Integer.parseInt(streamMgrPort)).build())
+						.port(streamMgrPort).build())
 				.build();
 		this.writeClient = StreamManagerClientFactory.standard().withClientConfig(clientConfig).build();
 	

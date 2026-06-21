@@ -12,6 +12,7 @@ import com.amazonaws.greengrass.streammanager.client.exception.NotEnoughMessages
 import com.amazonaws.greengrass.streammanager.model.Message;
 import com.amazonaws.greengrass.streammanager.model.MessageStreamInfo;
 import com.amazonaws.greengrass.streammanager.model.ReadMessagesOptions;
+import com.amazonaws.services.kinesisanalytics.utils.ParameterToolUtils;
 
 
 import org.apache.flink.api.common.state.ListState;
@@ -41,7 +42,7 @@ public class StreamManagerSource extends RichSourceFunction<String> implements C
 	private final Logger logger = LoggerFactory.getLogger(getClass());
 	private final String ggSourceStreamName;
 	private final String streamMgrHost;
-	private final String streamMgrPort;
+	private final int streamMgrPort;
 	private final BlockingQueue<String> bufferedRecords;
 	private transient ListState<String> checkPointedState;
 	private transient StreamManagerClient readClient;
@@ -50,7 +51,7 @@ public class StreamManagerSource extends RichSourceFunction<String> implements C
 	public StreamManagerSource(String ggSourceStreamName, String streamMgrHost, String streamMgrPort) {
 		this.ggSourceStreamName = ggSourceStreamName;
 		this.streamMgrHost = streamMgrHost;
-		this.streamMgrPort = streamMgrPort;
+		this.streamMgrPort = ParameterToolUtils.parseInt(streamMgrPort, "ggStreamPort");
 		this.bufferedRecords = new LinkedBlockingQueue<>();
 	}
 	
@@ -62,7 +63,7 @@ public class StreamManagerSource extends RichSourceFunction<String> implements C
 				.logger(logger)
 				.serverInfo(StreamManagerServerInfo.builder()
 						.host(streamMgrHost)
-						.port(Integer.parseInt(streamMgrPort)).build())
+						.port(streamMgrPort).build())
 				.build();
 		this.readClient = StreamManagerClientFactory.standard().withClientConfig(clientConfig).build();
 	}

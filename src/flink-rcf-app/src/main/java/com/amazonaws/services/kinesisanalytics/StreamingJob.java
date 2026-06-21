@@ -159,6 +159,17 @@ public class StreamingJob extends AnomalyDetector {
 
 	      parameter = ParameterToolUtils.fromApplicationProperties(flinkProperties);
 	    }
+		ParameterToolUtils.newValidator(parameter)
+				.optionalInt("TimeStreamIngestBatchSize", "50", 1, 10000)
+				.optionalInt("RcfShingleSize", "1", 1, 1000)
+				.optionalInt("RcfNumberOfTrees", "50", 1, 1000)
+				.optionalInt("RcfSampleSize", "8192", 1, 100000)
+				.optionalDouble("RcfLambda", "0.00001220703125", 0.0, 1.0)
+				.optionalInt("RcfRandomSeed", "42", Integer.MIN_VALUE, Integer.MAX_VALUE)
+				.optionalInt("SHARD_GETRECORDS_INTERVAL_MILLIS", "1000", 1, Integer.MAX_VALUE)
+				.optionalInt("SHARD_GETRECORDS_MAX", "10000", 1, Integer.MAX_VALUE)
+				.validate();
+
 	    ArrayList<String> params = new ArrayList<String>();
 		String nl = "\n";
 		
@@ -183,7 +194,7 @@ public class StreamingJob extends AnomalyDetector {
 		String databaseName = parameter.get("TimeStreamDbName", "kdaflink").toString();
 		String tableName = parameter.get("TimeStreamTableName", "kinesisdata1").toString();
 		//String tableName2 = parameter.get("TimeStreamTableName", "kinesisdata2").toString();
-		int batchSize = Integer.parseInt(parameter.get("TimeStreamIngestBatchSize", "50"));
+		int batchSize = ParameterToolUtils.getInt(parameter, "TimeStreamIngestBatchSize", "50");
 
 		TimestreamInitializer timestreamInitializer = new TimestreamInitializer(region);
 		timestreamInitializer.createDatabase(databaseName);
